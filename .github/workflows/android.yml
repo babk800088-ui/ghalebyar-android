@@ -15,13 +15,23 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
       - name: Install Android SDK packages
         run: yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses && "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platform-tools" "platforms;android-35" "build-tools;35.0.0"
-      - name: Build debug APK and release bundle
-        run: gradle --no-daemon assembleDebug bundleRelease
-      - name: Upload build files
+      - name: Restore signing key
+        env:
+          KEYSTORE_BASE64: ${{ secrets.GHALEBYAR_KEYSTORE_BASE64 }}
+        run: |
+          echo "$KEYSTORE_BASE64" | base64 --decode > "$RUNNER_TEMP/ghalebyar-release.jks"
+      - name: Build signed release APK and bundle
+        env:
+          GHALEBYAR_STORE_PASSWORD: ${{ secrets.GHALEBYAR_STORE_PASSWORD }}
+          GHALEBYAR_KEY_ALIAS: ${{ secrets.GHALEBYAR_KEY_ALIAS }}
+          GHALEBYAR_KEY_PASSWORD: ${{ secrets.GHALEBYAR_KEY_PASSWORD }}
+          GHALEBYAR_KEYSTORE_FILE: ${{ runner.temp }}/ghalebyar-release.jks
+        run: gradle --no-daemon assembleRelease bundleRelease
+      - name: Upload Bazaar release files
         uses: actions/upload-artifact@v4
         with:
-          name: ghalebyar-build
+          name: ghalebyar-bazaar-release
           path: |
-            app/build/outputs/apk/debug/*.apk
+            app/build/outputs/apk/release/*.apk
             app/build/outputs/bundle/release/*.aab
           if-no-files-found: error

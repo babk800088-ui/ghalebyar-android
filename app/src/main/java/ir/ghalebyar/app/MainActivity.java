@@ -35,20 +35,20 @@ public class MainActivity extends Activity {
     EditText field(String hint){EditText e=new EditText(this);e.setSingleLine(true);e.setTextSize(15);e.setHint(hint);e.setInputType(InputType.TYPE_CLASS_NUMBER|InputType.TYPE_NUMBER_FLAG_DECIMAL);e.setGravity(Gravity.RIGHT);return e;}
     void result(LinearLayout box,String s){TextView t=text(s,15,true,teal);box.addView(t);}
     void calcWeight(){
-        LinearLayout b=calcCard("محاسبه‌گر وزن قالب‌بندی (برآورد مساحت)","طول (متر)","عرض (متر)"); EditText a=(EditText)b.getChildAt(2),c=(EditText)b.getChildAt(3);
+        LinearLayout b=calcCard("محاسبه‌گر وزن قالب‌بندی (برآورد مساحت)","طول (متر)","عرض (متر)"); EditText a=(EditText)b.getChildAt(2),c=(EditText)b.getChildAt(4);
         Button btn=button("محاسبه مساحت"); b.addView(btn); TextView out=text("",15,true,teal);b.addView(out);btn.setOnClickListener(v->{double x=num(a),y=num(c);out.setText(x>0&&y>0?"مساحت یک وجه: "+f(x*y)+" مترمربع":"اعداد معتبر وارد کنید");});
     }
     void calcArea(){
-        LinearLayout b=calcCard("محاسبه مساحت قالب ستون","ارتفاع (متر)","محیط ستون (متر)"); EditText a=(EditText)b.getChildAt(2),c=(EditText)b.getChildAt(3);
+        LinearLayout b=calcCard("محاسبه مساحت قالب ستون","ارتفاع (متر)","محیط ستون (متر)"); EditText a=(EditText)b.getChildAt(2),c=(EditText)b.getChildAt(4);
         Button btn=button("محاسبه");b.addView(btn);TextView out=text("",15,true,teal);b.addView(out);btn.setOnClickListener(v->{double x=num(a),y=num(c);out.setText(x>0&&y>0?"مساحت جانبی قالب: "+f(x*y)+" مترمربع":"اعداد معتبر وارد کنید");});
     }
     void calcProps(){
-        LinearLayout b=calcCard("محاسبه قالب‌بندی تیر","طول تیر (متر)","عرض تیر (متر)");EditText l=(EditText)b.getChildAt(2),w=(EditText)b.getChildAt(3);
+        LinearLayout b=calcCard("محاسبه قالب‌بندی تیر","طول تیر (متر)","عرض تیر (متر)");EditText l=(EditText)b.getChildAt(2),w=(EditText)b.getChildAt(4);
         EditText h=field("ارتفاع تیر (متر)");b.addView(text("ارتفاع تیر (متر)",13,true,ink));b.addView(h);Button btn=button("محاسبه سطح قالب");b.addView(btn);TextView out=text("",15,true,teal);b.addView(out);
         btn.setOnClickListener(v->{double L=num(l),W=num(w),H=num(h);out.setText(L>0&&W>0&&H>0?"سه وجه تیر (دو پهلو و زیر): "+f(L*(2*H+W))+" مترمربع":"اعداد معتبر وارد کنید");});
     }
     void calcJacks(){
-        LinearLayout b=calcCard("برآورد شبکه جک زیر سقف (شبکه مستطیلی)","طول محدوده (متر)","عرض محدوده (متر)");EditText L=(EditText)b.getChildAt(2),W=(EditText)b.getChildAt(3);
+        LinearLayout b=calcCard("برآورد شبکه جک زیر سقف (شبکه مستطیلی)","طول محدوده (متر)","عرض محدوده (متر)");EditText L=(EditText)b.getChildAt(2),W=(EditText)b.getChildAt(4);
         EditText sx=field("فاصله فرضی در طول (متر)");EditText sy=field("فاصله فرضی در عرض (متر)");b.addView(text("فاصله فرضی در طول",13,true,ink));b.addView(sx);b.addView(text("فاصله فرضی در عرض",13,true,ink));b.addView(sy);
         Button btn=button("برآورد تعداد نقاط جک");b.addView(btn);TextView out=text("",15,true,teal);b.addView(out);btn.setOnClickListener(v->{double a=num(L),c=num(W),x=num(sx),y=num(sy);if(a>0&&c>0&&x>0&&y>0){int nx=(int)Math.ceil(a/x)+1,ny=(int)Math.ceil(c/y)+1;out.setText("برآورد شبکه: "+(nx*ny)+" نقطه جک ("+nx+" × "+ny+"). فاصله‌ها فقط ورودی فرضی‌اند و باید با طراحی باربری قالب کنترل شوند.");}else out.setText("اعداد معتبر وارد کنید");});
     }

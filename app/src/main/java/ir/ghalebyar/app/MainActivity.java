@@ -1,59 +1,120 @@
 package ir.ghalebyar.app;
 
-import android.app.*;
+import android.app.Activity;
 import android.os.Bundle;
 import android.graphics.Typeface;
-import android.view.*;
-import android.view.inputmethod.InputMethodManager;
-import android.content.Context;
+import android.view.Gravity;
 import android.widget.*;
 import android.text.InputType;
+import android.content.res.ColorStateList;
 import java.util.Locale;
 
 public class MainActivity extends Activity {
     LinearLayout root;
-    int ink=0xFF183047, teal=0xFF087E83, pale=0xFFF1F6F7;
-    public void onCreate(Bundle b){super.onCreate(b); getWindow().setStatusBarColor(ink); getWindow().setNavigationBarColor(ink); build();}
-    void build(){
-        ScrollView scroll=new ScrollView(this); root=new LinearLayout(this); root.setOrientation(1); root.setPadding(18,18,18,28); root.setBackgroundColor(pale); scroll.addView(root);
-        TextView head=text("قالب‌یار",28,true,ink); root.addView(head);
-        root.addView(text("راهنمای اجرایی و محاسبات اولیه قالب‌بندی بتن",14,false,0xFF526575));
-        card("قبل از شروع","قالب باید شکل، ابعاد و تراز بتن را حفظ کند و در برابر فشار بتن تازه، وزن تجهیزات و بارهای اجرایی پایدار بماند. اتصالات، پشت‌بندها، مهاربندی و تکیه‌گاه‌ها باید پیش از بتن‌ریزی بازبینی شوند.");
-        card("۱) قالب‌بندی فونداسیون","سطح بستر را آماده و تراز کنید. ابعاد داخلی قالب، ضخامت عضو و محل بازشوها را کنترل کنید. درزها را ببندید تا شیره بتن خارج نشود. مهار قالب باید مانع بازشدن دیواره‌ها هنگام بتن‌ریزی شود.");
-        card("۲) قالب‌بندی ستون","ابعاد مقطع، شاقولی بودن، تراز کف و محل کاور را کنترل کنید. گوشه‌ها را محکم ببندید. دریچه پاکسازی پایین ستون و امکان بتن‌ریزی و ویبره مناسب را در نظر بگیرید.");
-        card("۳) قالب‌بندی تیر و سقف","تراز زیر تیر و سقف، خیز احتمالی، نشیمن تیرها، پایداری جک‌ها و مهاربندی جانبی را کنترل کنید. جک روی سطح سست یا آجر و بلوک ناپایدار قرار نگیرد. بارها به‌صورت ایمن منتقل شوند.");
-        card("۴) کنترل پیش از بتن‌ریزی","ابعاد و تراز؛ شاقولی ستون؛ آب‌بندی درزها؛ محکم بودن گیره و بولت؛ سلامت جک و شمع؛ مهاربندی جانبی؛ تمیزی داخل قالب؛ روغن‌کاری بدون آلودگی میلگرد؛ بازبودن مسیر بتن‌ریزی و ویبره.");
-        card("۵) فشار بتن تازه","فشار جانبی به سرعت بتن‌ریزی، روانی و دمای بتن، ارتفاع بتن تازه و روش تراکم وابسته است. برای تعیین فاصله بولت و پشت‌بند، از یک عدد ثابت و حدسی استفاده نکنید؛ طراحی قالب باید با بارهای واقعی و مشخصات سیستم قالب انجام شود.");
-        card("۶) قالب‌برداری و شمع‌برداری","زمان بازکردن قالب تابع نوع عضو، دهانه، بارهای وارد، شرایط عمل‌آوری و کسب مقاومت کافی بتن است. بازکردن زودهنگام می‌تواند باعث ترک، خیز یا ریزش شود. برنامه قالب‌برداری باید تأیید فنی داشته باشد.");
-        card("۷) نکات ایمنی","پیش از بتن‌ریزی، مسئول فنی باید پایداری کل سیستم را بررسی کند. زیر قالب‌بندی معیوب تردد نکنید؛ جک معیوب، لقمه نامطمئن و مهاربندی ناقص را اصلاح کنید. محدوده خطر را هنگام بتن‌ریزی کنترل کنید.");
-        calcWeight(); calcArea(); calcProps(); calcJacks();
-        card("منابع و حدود استفاده","مبحث نهم مقررات ملی ساختمان، ویرایش ۱۳۹۹، فصل دوازدهم شامل ضوابط قالب‌بندی است. الزامات ایمنی کارگاه و کار در ارتفاع باید از مبحث دوازدهم و مقررات ایمنی مربوط نیز بررسی شود. این برنامه ابزار آموزشی و برآورد اولیه است؛ جایگزین نقشه اجرایی، طراحی مهندسی قالب و تأیید مهندس مسئول نیست.");
+    final int ink=0xFF183047, teal=0xFF087E83, pale=0xFFF1F6F7, muted=0xFF526575;
+    interface Calc { String run(double[] v); }
+
+    @Override public void onCreate(Bundle b) {
+        super.onCreate(b);
+        getWindow().setStatusBarColor(ink);
+        getWindow().setNavigationBarColor(ink);
+        build();
+    }
+
+    void build() {
+        ScrollView scroll=new ScrollView(this);
+        root=new LinearLayout(this);
+        root.setOrientation(LinearLayout.VERTICAL);
+        root.setPadding(16,16,16,28);
+        root.setBackgroundColor(pale);
+        scroll.addView(root);
+
+        root.addView(text("قالب‌یار",28,true,ink));
+        root.addView(text("ماشین‌حساب برآورد مصالح قالب‌بندی بتن",15,false,muted));
+        note("روش استفاده","ابعاد را بر حسب متر وارد کن. برنامه مساحت قالب، تعداد تقریبی ورق و مقادیر برآوردی را حساب می‌کند. ابعاد ورق و درصد پرت قابل تغییر است.");
+
+        section("۱. محاسبه ورق و سطح قالب");
+        calculator("قالب ستون — چهار وجه",
+            new String[]{"ارتفاع ستون (متر)","عرض ستون (متر)","طول ستون (متر)","طول ورق (متر)","عرض ورق (متر)","درصد پرت ورق"},
+            v->{double h=v[0],w=v[1],l=v[2],sa=v[3]*v[4]; if(!pos(h,w,l,sa)||v[5]<0)return err();
+                double area=2*(w+l)*h; return out("مساحت چهار وجه",area,"مترمربع")+"\nتعداد ورق با پرت: "+ceil(area*(1+v[5]/100)/sa)+" عدد\nمحیط ستون: "+fmt(2*(w+l))+" متر";});
+
+        calculator("قالب تیر — زیر و دو پهلو",
+            new String[]{"طول تیر (متر)","عرض تیر (متر)","ارتفاع تیر (متر)","طول ورق (متر)","عرض ورق (متر)","درصد پرت"},
+            v->{double l=v[0],w=v[1],h=v[2],sa=v[3]*v[4]; if(!pos(l,w,h,sa)||v[5]<0)return err();
+                double area=l*(w+2*h); return out("سطح سه وجه تیر",area,"مترمربع")+"\nتعداد ورق با پرت: "+ceil(area*(1+v[5]/100)/sa)+" عدد\nزیر تیر: "+fmt(l*w)+" مترمربع\nدو پهلو: "+fmt(2*l*h)+" مترمربع";});
+
+        calculator("قالب سقف — سطح زیر دال",
+            new String[]{"طول سقف (متر)","عرض سقف (متر)","طول ورق (متر)","عرض ورق (متر)","درصد پرت"},
+            v->{double a=v[0]*v[1],sa=v[2]*v[3]; if(!pos(v[0],v[1],sa)||v[4]<0)return err();
+                return out("مساحت زیر سقف",a,"مترمربع")+"\nتعداد ورق با پرت: "+ceil(a*(1+v[4]/100)/sa)+" عدد";});
+
+        calculator("قالب فونداسیون — چهار طرف",
+            new String[]{"طول فونداسیون (متر)","عرض فونداسیون (متر)","ارتفاع قالب (متر)","طول ورق (متر)","عرض ورق (متر)","درصد پرت"},
+            v->{double l=v[0],w=v[1],h=v[2],sa=v[3]*v[4]; if(!pos(l,w,h,sa)||v[5]<0)return err();
+                double area=2*(l+w)*h; return out("سطح جانبی چهار طرف",area,"مترمربع")+"\nتعداد ورق با پرت: "+ceil(area*(1+v[5]/100)/sa)+" عدد";});
+
+        section("۲. برآورد چوب، پشت‌بند و مهار");
+        calculator("پشت‌بند افقی دو طرف دیوار/قالب",
+            new String[]{"طول قالب (متر)","ارتفاع قالب (متر)","فاصله ردیف پشت‌بند (متر)"},
+            v->{if(!pos(v[0],v[1],v[2]))return err(); int rows=(int)Math.ceil(v[1]/v[2])+1; double lm=rows*v[0]*2;
+                return "تعداد ردیف در هر طرف: "+rows+"\nطول کل پشت‌بند دو طرف: "+fmt(lm)+" متر طول\nاین خروجی برآورد طول است؛ مقطع و ظرفیت چوب باید جداگانه طراحی شود.";});
+
+        calculator("برآورد تعداد بولت در شبکه",
+            new String[]{"طول قالب (متر)","ارتفاع قالب (متر)","فاصله افقی بولت (متر)","فاصله عمودی بولت (متر)"},
+            v->{if(!pos(v[0],v[1],v[2],v[3]))return err(); int nx=(int)Math.ceil(v[0]/v[2])+1,ny=(int)Math.ceil(v[1]/v[3])+1;
+                return "تعداد در طول: "+nx+"\nتعداد ردیف ارتفاع: "+ny+"\nتعداد تقریبی نقاط بولت: "+(nx*ny)+" عدد\nفاصله‌ها باید از طراحی قالب و فشار بتن تعیین شوند.";});
+
+        calculator("برآورد جک زیر سقف — شبکه مستطیلی",
+            new String[]{"طول محدوده (متر)","عرض محدوده (متر)","فاصله جک در طول (متر)","فاصله جک در عرض (متر)"},
+            v->{if(!pos(v[0],v[1],v[2],v[3]))return err(); int nx=(int)Math.ceil(v[0]/v[2])+1,ny=(int)Math.ceil(v[1]/v[3])+1;
+                return "تعداد ردیف طولی: "+ny+"\nتعداد جک در هر ردیف: "+nx+"\nتعداد تقریبی جک: "+(nx*ny)+" عدد\nفاصله و ظرفیت جک باید با بارگذاری و نقشه شمع‌بندی کنترل شود.";});
+
+        calculator("برآورد گیره در امتداد لبه قالب",
+            new String[]{"طول لبه (متر)","فاصله گیره‌ها (متر)"},
+            v->{if(!pos(v[0],v[1]))return err(); int n=(int)Math.ceil(v[0]/v[1])+1;
+                return "تعداد تقریبی گیره در هر لبه: "+n+" عدد\nبرای تعداد کل، تعداد لبه‌های مشابه را در نتیجه ضرب کن. فاصله واقعی تابع سیستم قالب است.";});
+
+        section("۳. کنترل کارگاهی");
+        checklist("چک‌لیست پیش از بتن‌ریزی",new String[]{
+            "ابعاد داخلی، محور و تراز قالب کنترل شده است",
+            "شاقولی ستون و راستای دیوار کنترل شده است",
+            "درزها بسته و مسیر خروج شیره بتن کنترل شده است",
+            "اتصالات، گیره‌ها، بولت‌ها و پشت‌بندها بازبینی شده‌اند",
+            "جک‌ها روی بستر محکم و مهاربندی جانبی کامل است",
+            "داخل قالب تمیز و نخاله خارج شده است",
+            "روغن قالب به میلگرد و سطح اتصال بتن نخورده است",
+            "مسیر بتن‌ریزی و ویبره بدون مانع است"
+        });
+        note("نکته فنی مهم","تعداد ورق‌ها بر اساس مساحت خالص و درصد پرت واردشده محاسبه می‌شود؛ برش‌بندی واقعی ممکن است تعداد را تغییر دهد. تعداد بولت، گیره، پشت‌بند و جک فقط برآورد هندسی بر اساس فاصله‌های ورودی است و ظرفیت باربری، فشار بتن تازه، کمانش، اتصالات و پایداری باید توسط فرد صلاحیت‌دار کنترل شود.");
+        note("منابع","برای الزامات اجرایی و طراحی، مبحث نهم مقررات ملی ساختمان (فصل قالب‌بندی و اجزای مدفون/درزهای اجرایی) و الزامات ایمنی مبحث دوازدهم و مشخصات سازنده سیستم قالب بررسی شود. این برنامه جایگزین نقشه و محاسبات مهندسی نیست.");
+
         setContentView(scroll);
     }
+
+    void calculator(String title,String[] labels,Calc calc) {
+        LinearLayout box=panel(); box.addView(text(title,18,true,teal));
+        EditText[] fields=new EditText[labels.length];
+        for(int i=0;i<labels.length;i++){box.addView(text(labels[i],13,true,ink)); fields[i]=new EditText(this); fields[i].setSingleLine(true); fields[i].setTextSize(16); fields[i].setHint("مقدار را وارد کن"); fields[i].setInputType(InputType.TYPE_CLASS_NUMBER|InputType.TYPE_NUMBER_FLAG_DECIMAL); fields[i].setGravity(Gravity.RIGHT); box.addView(fields[i]);}
+        Button b=button("محاسبه"); box.addView(b);
+        TextView result=text("",15,true,teal); result.setPadding(0,12,0,4); box.addView(result);
+        b.setOnClickListener(view->{double[] values=new double[fields.length]; for(int i=0;i<fields.length;i++)values[i]=num(fields[i]); result.setText(calc.run(values));});
+    }
+
+    void checklist(String title,String[] items){
+        LinearLayout box=panel(); box.addView(text(title,18,true,teal));
+        for(String s:items){CheckBox c=new CheckBox(this);c.setText(s);c.setTextSize(14);c.setTextColor(ink);box.addView(c);}
+        Button reset=button("پاک‌کردن تیک‌ها");box.addView(reset);reset.setOnClickListener(v->{for(int i=1;i<box.getChildCount()-1;i++)if(box.getChildAt(i) instanceof CheckBox)((CheckBox)box.getChildAt(i)).setChecked(false);});
+    }
+    void section(String s){TextView t=text(s,20,true,ink);t.setPadding(0,22,0,2);root.addView(t);}
+    void note(String title,String body){LinearLayout b=panel();b.addView(text(title,17,true,teal));b.addView(text(body,14,false,ink));}
+    LinearLayout panel(){LinearLayout b=new LinearLayout(this);b.setOrientation(1);b.setPadding(14,12,14,14);b.setBackgroundColor(0xFFFFFFFF);LinearLayout.LayoutParams p=new LinearLayout.LayoutParams(-1,-2);p.setMargins(0,10,0,0);root.addView(b,p);return b;}
     TextView text(String s,int size,boolean bold,int color){TextView t=new TextView(this);t.setText(s);t.setTextSize(size);t.setTextColor(color);t.setGravity(Gravity.RIGHT);t.setTypeface(Typeface.DEFAULT,bold?Typeface.BOLD:Typeface.NORMAL);t.setPadding(0,5,0,5);return t;}
-    void card(String title,String body){LinearLayout box=new LinearLayout(this);box.setOrientation(1);box.setPadding(14,10,14,12);box.setBackgroundColor(-1); LinearLayout.LayoutParams p=new LinearLayout.LayoutParams(-1,-2);p.setMargins(0,12,0,0);root.addView(box,p);box.addView(text(title,18,true,teal));box.addView(text(body,14,false,ink));}
-    EditText field(String hint){EditText e=new EditText(this);e.setSingleLine(true);e.setTextSize(15);e.setHint(hint);e.setInputType(InputType.TYPE_CLASS_NUMBER|InputType.TYPE_NUMBER_FLAG_DECIMAL);e.setGravity(Gravity.RIGHT);return e;}
-    void result(LinearLayout box,String s){TextView t=text(s,15,true,teal);box.addView(t);}
-    void calcWeight(){
-        LinearLayout b=calcCard("محاسبه‌گر وزن قالب‌بندی (برآورد مساحت)","طول (متر)","عرض (متر)"); EditText a=(EditText)b.getChildAt(2),c=(EditText)b.getChildAt(4);
-        Button btn=button("محاسبه مساحت"); b.addView(btn); TextView out=text("",15,true,teal);b.addView(out);btn.setOnClickListener(v->{double x=num(a),y=num(c);out.setText(x>0&&y>0?"مساحت یک وجه: "+f(x*y)+" مترمربع":"اعداد معتبر وارد کنید");});
-    }
-    void calcArea(){
-        LinearLayout b=calcCard("محاسبه مساحت قالب ستون","ارتفاع (متر)","محیط ستون (متر)"); EditText a=(EditText)b.getChildAt(2),c=(EditText)b.getChildAt(4);
-        Button btn=button("محاسبه");b.addView(btn);TextView out=text("",15,true,teal);b.addView(out);btn.setOnClickListener(v->{double x=num(a),y=num(c);out.setText(x>0&&y>0?"مساحت جانبی قالب: "+f(x*y)+" مترمربع":"اعداد معتبر وارد کنید");});
-    }
-    void calcProps(){
-        LinearLayout b=calcCard("محاسبه قالب‌بندی تیر","طول تیر (متر)","عرض تیر (متر)");EditText l=(EditText)b.getChildAt(2),w=(EditText)b.getChildAt(4);
-        EditText h=field("ارتفاع تیر (متر)");b.addView(text("ارتفاع تیر (متر)",13,true,ink));b.addView(h);Button btn=button("محاسبه سطح قالب");b.addView(btn);TextView out=text("",15,true,teal);b.addView(out);
-        btn.setOnClickListener(v->{double L=num(l),W=num(w),H=num(h);out.setText(L>0&&W>0&&H>0?"سه وجه تیر (دو پهلو و زیر): "+f(L*(2*H+W))+" مترمربع":"اعداد معتبر وارد کنید");});
-    }
-    void calcJacks(){
-        LinearLayout b=calcCard("برآورد شبکه جک زیر سقف (شبکه مستطیلی)","طول محدوده (متر)","عرض محدوده (متر)");EditText L=(EditText)b.getChildAt(2),W=(EditText)b.getChildAt(4);
-        EditText sx=field("فاصله فرضی در طول (متر)");EditText sy=field("فاصله فرضی در عرض (متر)");b.addView(text("فاصله فرضی در طول",13,true,ink));b.addView(sx);b.addView(text("فاصله فرضی در عرض",13,true,ink));b.addView(sy);
-        Button btn=button("برآورد تعداد نقاط جک");b.addView(btn);TextView out=text("",15,true,teal);b.addView(out);btn.setOnClickListener(v->{double a=num(L),c=num(W),x=num(sx),y=num(sy);if(a>0&&c>0&&x>0&&y>0){int nx=(int)Math.ceil(a/x)+1,ny=(int)Math.ceil(c/y)+1;out.setText("برآورد شبکه: "+(nx*ny)+" نقطه جک ("+nx+" × "+ny+"). فاصله‌ها فقط ورودی فرضی‌اند و باید با طراحی باربری قالب کنترل شوند.");}else out.setText("اعداد معتبر وارد کنید");});
-    }
-    LinearLayout calcCard(String title,String h1,String h2){LinearLayout b=new LinearLayout(this);b.setOrientation(1);b.setPadding(14,10,14,12);b.setBackgroundColor(-1);LinearLayout.LayoutParams p=new LinearLayout.LayoutParams(-1,-2);p.setMargins(0,12,0,0);root.addView(b,p);b.addView(text(title,18,true,teal));b.addView(text(h1,13,true,ink));b.addView(field(h1));b.addView(text(h2,13,true,ink));b.addView(field(h2));return b;}
-    Button button(String s){Button b=new Button(this);b.setText(s);b.setTextColor(-1);b.setBackgroundTintList(android.content.res.ColorStateList.valueOf(teal));return b;}
-    double num(EditText e){try{return Double.parseDouble(e.getText().toString().replace(',','.'));}catch(Exception ex){return 0;}}
-    String f(double x){return String.format(Locale.US,"%.2f",x);}
+    Button button(String s){Button b=new Button(this);b.setText(s);b.setTextColor(-1);b.setBackgroundTintList(ColorStateList.valueOf(teal));return b;}
+    double num(EditText e){try{return Double.parseDouble(e.getText().toString().trim().replace(',','.'));}catch(Exception ex){return 0;}}
+    boolean pos(double... a){for(double x:a)if(x<=0||Double.isNaN(x)||Double.isInfinite(x))return false;return true;}
+    String err(){return "لطفاً همه ابعاد را با عدد بزرگ‌تر از صفر وارد کن.";}
+    int ceil(double x){return (int)Math.ceil(x);}
+    String fmt(double x){return String.format(Locale.US,"%.2f",x);}
+    String out(String label,double value,String unit){return label+": "+fmt(value)+" "+unit;}
 }
